@@ -1,0 +1,10 @@
+# Rust build artifacts
+desktop/target/
+
+# Xcode / XcodeGen generated
+ios/AudioStreamApp/*.xcodeproj
+ios/AudioStreamApp/*.xcworkspace
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,25 @@
+name: AudioStreamApp
+options:
+  bundleIdPrefix: com.audiostream
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+targets:
+  AudioStreamApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AudioStreamApp
+        excludes:
+          - "*.xcassets"
+    resources:
+      - path: AudioStreamApp/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.audiostream.audiostreamapp
+        INFOPLIST_FILE: AudioStreamApp/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO

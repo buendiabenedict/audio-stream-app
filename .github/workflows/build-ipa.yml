@@ -1,0 +1,62 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          for v in 16.4 16.3 16.2; do
+            if ls /Applications/Xcode_$v.app >/dev/null 2>&1; then
+              sudo xcode-select -s /Applications/Xcode_$v.app/Contents/Developer
+              break
+            fi
+          done
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          cd ios/AudioStreamApp
+          xcodegen generate
+
+      - name: Build archive
+        run: |
+          cd ios/AudioStreamApp
+          xcodebuild archive \
+            -project AudioStreamApp.xcodeproj \
+            -scheme AudioStreamApp \
+            -configuration Release \
+            -archivePath build/AudioStreamApp.xcarchive \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ARCHS=arm64
+
+      - name: Package IPA
+        run: |
+          cd ios/AudioStreamApp/build
+          mkdir -p Payload
+          cp -r AudioStreamApp.xcarchive/Products/Applications/AudioStreamApp.app Payload/
+          rm -rf Payload/AudioStreamApp.app/_CodeSignature
+          rm -f Payload/AudioStreamApp.app/embedded.mobileprovision
+          zip -r AudioStreamApp-unsigned.ipa Payload
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioStreamApp-unsigned-ipa
+          path: ios/AudioStreamApp/build/AudioStreamApp-unsigned.ipa
