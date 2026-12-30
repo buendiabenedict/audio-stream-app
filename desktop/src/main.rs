@@ -51,8 +51,42 @@ impl eframe::App for AudioStreamApp {
             ui.label(format!("Chunks sent: {}", self.chunk_count));
 
             ui.separator();
-            ui.label("Connection QR data (scan with iOS app):");
-            ui.monospace(&self.qr_data);
+            ui.label("Scan this QR code with the iOS app:");
+            // Render QR code as a grid of rectangles
+            if let Ok(code) = qrcode::QrCode::new(self.qr_data.as_bytes()) {
+                let colors = code.to_colors();
+                let w = code.width();
+                let module_size = 4.0f32;
+                let quiet = 4;
+                let total = (w + quiet * 2) as f32 * module_size;
+                let (rect, _response) = ui.allocate_exact_size(
+                    egui::vec2(total, total),
+                    egui::Sense::hover(),
+                );
+                let painter = ui.painter_at(rect);
+                // background (quiet zone)
+                painter.rect_filled(rect, 0.0, egui::Color32::WHITE);
+                for y in 0..w {
+                    for x in 0..w {
+                        let idx = y * w + x;
+                        let is_dark = colors[idx] == qrcode::Color::Dark;
+                        if is_dark {
+                            let px = rect.min.x + (x + quiet) as f32 * module_size;
+                            let py = rect.min.y + (y + quiet) as f32 * module_size;
+                            painter.rect_filled(
+                                egui::Rect::from_min_size(
+                                    egui::pos2(px, py),
+                                    egui::vec2(module_size, module_size),
+                                ),
+                                0.0,
+                                egui::Color32::BLACK,
+                            );
+                        }
+                    }
+                }
+            } else {
+                ui.monospace(&self.qr_data);
+            }
 
             ui.separator();
             if self.running {
